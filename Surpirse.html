@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>গুপ্ত সংকেত ডিকোডিং | Decoding the Secret</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Font for Dramatic Digital Effect */
+        @import url('https://fonts.googleapis.com/css2?family=Major+Mono+Display&display=swap');
+
+        :root {
+            --primary-color: #22d3ee; /* Neon Cyan */
+            --secondary-color: #fde047; /* Neon Yellow */
+        }
+
+        body {
+            font-family: 'Major Mono Display', monospace; /* Digital, blocky font for code look */
+            background-color: #08031a; /* Very Dark Blue/Purple */
+        }
+        
+        /* Ensure Bengali text uses a clear sans-serif fallback */
+        .bengali-text {
+             font-family: 'Noto Sans Bengali', sans-serif;
+        }
+
+        /* Glitch/Flicker Effect for Suspense */
+        .glitch-text {
+            animation: flicker 1.5s infinite alternate;
+        }
+
+        .glitch-bg {
+            animation: glitch-bg 3s infinite linear alternate-reverse;
+            background: rgba(34, 211, 238, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes flicker {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% {
+                text-shadow:
+                    0 0 5px var(--primary-color),
+                    0 0 10px var(--primary-color);
+                opacity: 1;
+            }
+            20%, 24%, 55% {
+                text-shadow: none;
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes glitch-bg {
+            0% { transform: translate(1px, 1px) rotate(0deg); opacity: 0.1; }
+            50% { transform: translate(-2px, -1px) rotate(0.1deg); opacity: 0.15; }
+            100% { transform: translate(0px, 0px) rotate(-0.1deg); opacity: 0.2; }
+        }
+
+        /* Confetti Effect (Only visible on Dec 5) */
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: var(--secondary-color);
+            border-radius: 50%;
+            opacity: 0;
+            animation: fall 5s infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-white">
+
+    <!-- The Glitch Background Layer -->
+    <div class="glitch-bg absolute inset-0 opacity-10"></div>
+
+    <div id="content-container" class="relative z-20 w-full max-w-lg p-6 md:p-10 rounded-xl text-center border-4 border-cyan-500 shadow-2xl shadow-purple-900/80">
+        
+        <!-- Main dynamic content section -->
+        <div id="main-content">
+            <h1 id="title" class="text-3xl md:text-5xl font-extrabold mb-4 uppercase glitch-text text-cyan-400">
+                // সিস্টেম_লকড //
+            </h1>
+            
+            <p id="tease-message" class="text-xl md:text-3xl text-yellow-300 mb-6 tracking-wide bengali-text">
+                অমৃতা... কিছূ একটা আসছে...
+            </p>
+
+            <div id="countdown-wrapper" class="p-4 bg-gray-900/60 rounded-lg border border-cyan-500/50">
+                <p class="text-sm md:text-base text-gray-400 mb-2 uppercase tracking-widest bengali-text">
+                    ডিকোডিং চলছে... অ্যাক্সেস দরকার:
+                </p>
+                <div id="countdown" class="text-5xl md:text-7xl font-black text-yellow-400">
+                    <span id="days">00</span><span class="text-purple-400">:</span>
+                    <span id="hours">00</span><span class="text-purple-400">:</span>
+                    <span id="minutes">00</span><span class="text-purple-400">:</span>
+                    <span id="seconds">00</span>
+                </div>
+                <p id="countdown-labels" class="flex justify-between text-xs md:text-sm text-gray-400 mt-2 px-1 bengali-text">
+                    <span>দিন</span><span>ঘণ্টা</span><span>মিনিট</span><span>সেকেন্ড</span>
+                </p>
+            </div>
+            
+            <p id="sub-message" class="text-sm mt-8 text-gray-500 bengali-text">
+                <span class="glitch-text text-cyan-400">বন্ধ কোরো না।</span> সংকেত গণনা চলছে...
+            </p>
+        </div>
+
+    </div>
+
+    <script type="module">
+        // Standard environment setup variables (not directly used for logic)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+
+        /**
+         * The core function to calculate time difference and update the display.
+         */
+        function updateCountdown() {
+            // Target date: December 5th of the current year.
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            // Month 11 is December (0-indexed)
+            const targetDate = new Date(currentYear, 11, 5, 0, 0, 0, 0); 
+
+            // Check if the target date has passed for this year. If so, target next year.
+            if (now > targetDate) {
+                targetDate.setFullYear(currentYear + 1);
+            }
+
+            const distance = targetDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            const daysEl = document.getElementById('days');
+            const hoursEl = document.getElementById('hours');
+            const minutesEl = document.getElementById('minutes');
+            const secondsEl = document.getElementById('seconds');
+
+            const contentContainer = document.getElementById('content-container');
+            const mainContent = document.getElementById('main-content');
+            
+            // Birthday Year for Age calculation (Born 2010)
+            const birthYear = 2010;
+            const age = currentYear - birthYear;
+
+            // Date is December 5th: THE REVEAL
+            if (distance <= 0) { // Using <= 0 to handle immediate load on the exact day
+                clearInterval(interval);
+                
+                // --- BENGALI BIRTHDAY REVEAL CONTENT ---
+                mainContent.innerHTML = `
+                    <div class="animate-pulse mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto mb-4 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-extrabold mb-4 text-yellow-400 uppercase tracking-widest animate-bounce">
+                        অ্যাক্সেস অনুমোদিত!
+                    </h1>
+                    <p class="text-2xl md:text-4xl text-white mb-2 bengali-text">
+                        🎉 শুভ জন্মদিন, অমৃতা! 🎉
+                    </p>
+                    <p class="text-xl md:text-3xl font-bold text-cyan-400 mb-6 bengali-text">
+                        এই নাও সেই তোমার উপহার!
+                    </p>
+                    <p class="text-lg md:text-xl text-gray-300 bengali-text">
+                        তুমি এখন **${age}** বছরের! বুড়ি হয়ে যাচ্ছো, তাই না? 🤭😉
+                    </p>
+                    <p class="text-md mt-6 text-yellow-300 bengali-text">
+                        তোমার দিনটা তোমার মতোই অসাধারণ হোক! অনেক ভালোবাসি! ❤️
+                    </p>
+                `;
+                // Adjust styling for reveal
+                contentContainer.classList.remove('border-cyan-500', 'shadow-purple-900/80');
+                contentContainer.classList.add('border-yellow-400', 'shadow-yellow-700/70', 'bg-gray-900/90');
+                
+                // Start the confetti
+                createConfetti();
+
+            } else {
+                // Before the birthday: THE SUSPENSE
+                const format = (num) => String(num).padStart(2, '0');
+
+                if (daysEl && hoursEl && minutesEl && secondsEl) {
+                    daysEl.innerText = format(days);
+                    hoursEl.innerText = format(hours);
+                    minutesEl.innerText = format(minutes);
+                    secondsEl.innerText = format(seconds);
+                }
+            }
+        }
+
+        // Confetti function for the reveal day
+        function createConfetti() {
+            const container = document.body;
+            const colors = ['#fde047', '#22d3ee', '#8b5cf6', '#a78bfa']; // Yellow, Cyan, Violet
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = `${Math.random() * 100}vw`;
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = `${Math.random() * 2}s`;
+                confetti.style.animationDuration = `${3 + Math.random() * 2}s`;
+                container.appendChild(confetti);
+            }
+        }
+
+        // Start the countdown timer
+        const interval = setInterval(updateCountdown, 1000);
+
+        // Run immediately to avoid a 1-second delay before the first update
+        window.onload = updateCountdown;
+
+    </script>
+</body>
+</html>
